@@ -1,0 +1,23 @@
+{
+  "version": "1.0",
+  "last_updated": "2026-05-28",
+  "selectors": {
+    "anime_list": {
+      "url_pattern": "/seri/",
+      "exclude_patterns": ["/seri/list-mode/"]
+    },
+    "episode_list": {
+      "url_patterns": [
+        "episode.*subtitle-indonesia",
+        "episode.*sub-indo",
+        "ep-.*subtitle",
+        ".*-episode-.*"
+      ]
+    },
+    "stream_mirror": {
+      "tag": "select",
+      "class": "mirror",
+      "option_tag": "option"
+    }
+  }
+}

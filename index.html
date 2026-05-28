@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anime Stream Scraper API Documentation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background: var(--light);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .version-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+            padding: 2rem;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .sidebar h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-list {
+            list-style: none;
+        }
+
+        .nav-list li {
+            margin: 0.5rem 0;
+        }
+
+        .nav-list a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            color: var(--gray);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav-list a:hover,
+        .nav-list a.active {
+            background: var(--light);
+            color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .nav-list i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .section {
+            margin-bottom: 3rem;
+        }
+
+        .section-title {
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-subtitle {
+            color: var(--dark);
+            font-size: 1.5rem;
+            margin: 2rem 0 1rem 0;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--light);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-left: 4px solid var(--primary);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        /* Endpoint Card */
+        .endpoint-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .endpoint-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .method-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .method-get {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .method-post {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .method-delete {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .endpoint-path {
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 1.125rem;
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        /* Code Block */
+        .code-wrapper {
+            position: relative;
+            margin: 1rem 0;
+        }
+
+        .code-header {
+            background: #2d3748;
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .code-lang {
+            font-size: 0.875rem;
+            opacity: 0.8;
+        }
+
+        .copy-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        .copy-btn.copied {
+            background: var(--success);
+        }
+
+        .code-block {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 0 0 8px 8px;
+            overflow-x: auto;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+
+        .code-block pre {
+            margin: 0;
+        }
+
+        /* Table */
+        .params-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .params-table th {
+            background: var(--primary);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .params-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .params-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .params-table tr:hover {
+            background: var(--light);
+        }
+
+        .params-table code {
+            background: var(--light);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.875rem;
+        }
+
+        .badge-required {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-optional {
+            background: #dcfce7;
+            color: #166534;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Alert Boxes */
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            display: flex;
+            align-items: start;
+            gap: 1rem;
+        }
+
+        .alert i {
+            font-size: 1.25rem;
+            margin-top: 0.125rem;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            border-left: 4px solid #3b82f6;
+            color: #1e40af;
+        }
+
+        .alert-success {
+            background: #dcfce7;
+            border-left: 4px solid #10b981;
+            color: #166534;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            color: #92400e;
+        }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .grid-item {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .grid-item:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.1);
+        }
+
+        .grid-item h4 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--gray);
+            background: white;
+            margin-top: 3rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+
+            .sidebar {
+                display: none;
+                position: fixed;
+                top: 80px;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 999;
+                overflow-y: auto;
+                border-radius: 0;
+            }
+
+            .sidebar.active {
+                display: block;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .header-content {
+                flex-wrap: wrap;
+            }
+
+            .logo h1 {
+                font-size: 1.25rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            .endpoint-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .code-block {
+                font-size: 0.75rem;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Smooth Scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Selection */
+        ::selection {
+            background: var(--primary);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-film"></i>
+                <div>
+                    <h1>Anime Stream Scraper API</h1>
+                    <span class="version-badge">v2.0.0</span>
+                </div>
+            </div>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <h3><i class="fas fa-list"></i> Navigation</h3>
+            <ul class="nav-list">
+                <li><a href="#introduction"><i class="fas fa-home"></i> Introduction</a></li>
+                <li><a href="#quickstart"><i class="fas fa-rocket"></i> Quick Start</a></li>
+                <li><a href="#stream-links"><i class="fas fa-video"></i> Stream Links</a></li>
+                <li><a href="#scraping"><i class="fas fa-sync"></i> Scraping</a></li>
+                <li><a href="#episodes"><i class="fas fa-list-ul"></i> Episodes</a></li>
+                <li><a href="#discovery"><i class="fas fa-search"></i> Discovery</a></li>
+                <li><a href="#maintenance"><i class="fas fa-tools"></i> Maintenance</a></li>
+                <li><a href="#examples"><i class="fas fa-code"></i> Examples</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Introduction -->
+            <section class="section" id="introduction">
+                <h2 class="section-title">
+                    <i class="fas fa-book"></i>
+                    Introduction
+                </h2>
+                <p style="font-size: 1.125rem; color: var(--gray); margin-bottom: 1.5rem;">
+                    Welcome to the Anime Stream Scraper API. A powerful RESTful API for scraping and managing anime streaming links from anichin.cafe with automatic discovery and link refresh capabilities.
+                </p>
+
+                <div class="grid">
+                    <div class="grid-item">
+                        <h4><i class="fas fa-bolt"></i> Auto-Discovery</h4>
+                        <p>Automatically discover new anime episodes daily</p>
+                    </div>
+                    <div class="grid-item">
+                        <h4><i class="fas fa-server"></i> Multiple Servers</h4>
+                        <p>Support for 6+ streaming servers with fallback</p>
+                    </div>
+                    <div class="grid-item">
+                        <h4><i class="fas fa-clock"></i> Auto-Refresh</h4>
+                        <p>TTL-based automatic link refresh every 3 hours</p>
+                    </div>
+                    <div class="grid-item">
+                        <h4><i class="fas fa-shield-alt"></i> Cloudflare Bypass</h4>
+                        <p>Built-in Cloudflare protection bypass</p>
+                    </div>
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <div>
+                        <strong>Base URL:</strong><br>
+                        Local: <code>http://localhost:8000</code><br>
+                        Production: <code>https://your-domain.com</code>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Start -->
+            <section class="section" id="quickstart">
+                <h2 class="section-title">
+                    <i class="fas fa-rocket"></i>
+                    Quick Start
+                </h2>
+
+                <h3 class="section-subtitle">1. Get Stream Links</h3>
+                <div class="code-wrapper">
+                    <div class="code-header">
+                        <span class="code-lang">bash</span>
+                        <button class="copy-btn" onclick="copyCode(this)">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                    <div class="code-block">
+                        <pre>curl "http://localhost:8000/links/episode/fresh?episode_url=https://anichin.cafe/renegade-immortal-episode-141-subtitle-indonesia/"</pre>
+                    </div>
+                </div>
+
+                <h3 class="section-subtitle">2. Scrape New Episode</h3>
+                <div class="code-wrapper">
+                    <div class="code-header">
+                        <span class="code-lang">bash</span>
+                        <button class="copy-btn" onclick="copyCode(this)">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                    <div class="code-block">
+                        <pre>curl -X POST http://localhost:8000/scrape \
+  -H "Content-Type: application/json" \
+  -d '{"episode_url": "https://anichin.cafe/episode-url"}'</pre>
+                    </div>
+                </div>
+
+                <h3 class="section-subtitle">3. Auto-Discover Episodes</h3>
+                <div class="code-wrapper">
+                    <div class="code-header">
+                        <span class="code-lang">bash</span>
+                        <button class="copy-btn" onclick="copyCode(this)">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                    <div class="code-block">
+                        <pre>curl -X POST "http://localhost:8000/discover/all?limit=10"</pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stream Links -->
+            <section class="section" id="stream-links">
+                <h2 class="section-title">
+                    <i class="fas fa-video"></i>
+                    Stream Links
+                </h2>
+
+                <!-- GET /links/episode/fresh -->
+                <div class="endpoint-card">
+                    <div class="endpoint-header">
+                        <span class="method-badge method-get">GET</span>
+                        <span class="endpoint-path">/links/episode/fresh</span>
+                    </div>
+                    <p style="margin-bottom: 1rem;">Get stream links with auto re-scrape if expired (Recommended)</p>
+
+                    <div class="alert alert-success">
+                        <i class="fas fa-star"></i>
+                        <div><strong>Recommended:</strong> Use this endpoint for best user experience. It automatically refreshes expired links.</div>
+                    </div>
+
+                    <h4 style="margin-top: 1.5rem; margin-bottom: 0.75rem;">Parameters</h4>
+                    <table class="params-table">
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>episode_url</code></td>
+                                <td>string</td>
+                                <td><span class="badge-required">Required</span></td>
+                                <td>Full URL of the episode</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="margin-top: 1.5rem; margin-bottom: 0.75rem;">Example Request</h4>
+                    <div class="code-wrapper">
+                        <div class="code-header">
+                            <span class="code-lang">bash</span>
+                            <button class="copy-btn" onclick="copyCode(this)">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                        <div class="code-block">
+                            <pre>curl "http://localhost:8000/links/episode/fresh?episode_url=https://anichin.cafe/renegade-immortal-episode-141-subtitle-indonesia/"</pre>
+                        </div>
+                    </div>
+
+                    <h4 style="margin-top: 1.5rem; margin-bottom: 0.75rem;">Example Response</h4>
+                    <div class="code-wrapper">
+                        <div class="code-header">
+                            <span class="code-lang">json</span>
+                            <button class="copy-btn" onclick="copyCode(this)">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                        <div class="code-block">
+                            <pre>{
+  "success": true,
+  "episode_url": "https://anichin.cafe/episode-1",
+  "count": 6,
+  "data": [
+    {
+      "server_name": "Premium",
+      "stream_url": "https://anichin.stream/?id=v784jdw",
+      "is_expired": false
+    }
+  ]
+}</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GET /links/episode/all-servers -->
+                <div class="endpoint-card">
+                    <div class="endpoint-header">
+                        <span class="method-badge method-get">GET</span>
+                        <span class="endpoint-path">/links/episode/all-servers</span>
+                    </div>
+                    <p style="margin-bottom: 1rem;">Get all available servers for episode</p>
+
+                    <h4 style="margin-top: 1.5rem; margin-bottom: 0.75rem;">Example Request</h4>
+                    <div class="code-wrapper">
+                        <div class="code-header">
+                            <span class="code-lang">bash</span>
+                            <button class="copy-btn" onclick="copyCode(this)">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                        <div class="code-block">
+                            <pre>curl "http://localhost:8000/links/episode/all-servers?episode_url=https://anichin.cafe/episode-1"</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GET /links -->
+                <div class="endpoint-card">
+                    <div class="endpoint-header">
+                        <span class="method-badge method-get">GET</span>
+                        <span class="endpoint-path">/links</span>
+                    </div>
+                    <p>Get all stream links from database</p>
+                </div>
+            </section>
+
+            <!-- Scraping -->
+            <section class="section" id="scraping">
+                <h2 class="section-title">
+                    <i class="fas fa-sync"></i>
+                    Scraping
+                </h2>
+
+                <!-- POST /scrape -->
+                <div class="endpoint-card">
+                    <div class="endpoint-header">
+                        <span class="method-badge method-post">POST</span>
+                        <span class="endpoint-path">/scrape</span>
+                    </div>
+                    <p style="margin-bottom: 1rem;">Scrape single episode (runs in background)</p>
+
+                    <h4 style="margin-top: 1.5rem; margin-bottom: 0.75rem;">Request Body</h4>
+                    <div class="code-wrapper">
+                        <div class="code-header">
+                            <span class="code-lang">json</span>
+                            <button class="copy-btn" onclick="copyCode(this)">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                        <div class="code-block">
+                            <pre>{
+  "episode_url": "https://anichin.cafe/episode-1",
+  "ttl_hours": 6
+}</pre>
+                        </div>
+                    </div>
+
+                    <h4 style="margin-top: 1.5rem; margin-bottom: 0.75rem;">Example Request</h4>
+                    <div class="code-wrapper">
+                        <div class="code-header">
+                            <span class="code-lang">bash</span>
+                            <button class="copy-btn" onclick="copyCode(this)">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                        <div class="code-block">
+                            <pre>curl -X POST http://localhost:8000/scrape \
+  -H "Content-Type: application/json" \
+  -d '{"episode_url": "https://anichin.cafe/episode-1", "ttl_hours": 6}'</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- POST /scrape/multiple -->
+                <div class="endpoint-card">
+                    <div class="endpoint-header">
+                        <span class="method-badge method-post">POST</span>
+                        <span class="endpoint-path">/scrape/multiple</span>
+                    </div>
+                    <p>Scrape multiple episodes (runs in background)</p>
+                </div>
+            </section>
+
+            <!-- Episodes -->
+            <section class="section" id="episodes">
+                <h2 class="section-title">
+                    <i class="fas fa-list-ul"></i>
+                    Episode Management
+                </h2>
+
+                <div class="endpoint-card">
+                    <div class="endpoint-header">
+                        <span class="method-badge method-post">POST</span>
+                        <span class="endpoint-path">/episodes/add</span>
+                    </div>
+                    <p>Add episode URL to episodes.txt file</p>
+                </div>
+
+                <div class="endpoint-card">
+                    <div class="endpoint-header">
+                        <span class="method-badge method-get">GET</span>
+                        <span class="endpoint-path">/episodes/file</span>
+                    </div>
+                    <p>Get all episode URLs from episodes.txt file</p>
+                </div>
+            </section>
+
+            <!-- Discovery -->
+            <section class="section" id="discovery">
+                <h2 class="section-title">
+                    <i class="fas fa-search"></i>
+                    Discovery
+                </h2>
+
+                <div class="endpoint-card">
+                    <div class="endpoint-header">
+                        <span class="method-badge method-post">POST</span>
+                        <span class="endpoint-path">/discover/all</span>
+                    </div>
+                    <p>Auto-discover all episodes from all anime</p>
+                </div>
+
+                <div class="endpoint-card">
+                    <div class="endpoint-header">
+                        <span class="method-badge method-post">POST</span>
+                        <span class="endpoint-path">/discover/anime</span>
+                    </div>
+                    <p>Discover episodes from specific anime</p>
+                </div>
+            </section>
+
+            <!-- Maintenance -->
+            <section class="section" id="maintenance">
+                <h2 class="section-title">
+                    <i class="fas fa-tools"></i>
+                    Maintenance
+                </h2>
+
+                <div class="endpoint-card">
+                    <div class="endpoint-header">
+                        <span class="method-badge method-delete">DELETE</span>
+                        <span class="endpoint-path">/links/expired</span>
+                    </div>
+                    <p>Delete expired links from database</p>
+                </div>
+
+                <div class="endpoint-card">
+                    <div class="endpoint-header">
+                        <span class="method-badge method-get">GET</span>
+                        <span class="endpoint-path">/health</span>
+                    </div>
+                    <p>Health check endpoint</p>
+                </div>
+            </section>
+
+                        <!-- Integration Examples -->
+            <section class="section" id="examples">
+                <h2 class="section-title">
+                    <i class="fas fa-code"></i>
+                    Integration Examples
+                </h2>
+
+                <h3 class="section-subtitle">Example 1: JavaScript (Fetch API)</h3>
+                <div class="code-wrapper">
+                    <div class="code-header">
+                        <span class="code-lang">javascript</span>
+                        <button class="copy-btn" onclick="copyCode(this)">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                    <div class="code-block">
+                        <pre>// Get stream links
+async function getStreamLinks(episodeUrl) {
+  const response = await fetch(
+    `http://localhost:8000/links/episode/fresh?episode_url=${encodeURIComponent(episodeUrl)}`
+  );
+  const data = await response.json();
+  
+  if (data.success) {
+    return data.data;
+  }
+  throw new Error('Failed to fetch links');
+}
+
+// Usage
+const links = await getStreamLinks('https://anichin.cafe/episode-1');
+console.log(links);</pre>
+                    </div>
+                </div>
+
+                <h3 class="section-subtitle">Example 2: Python (Requests)</h3>
+                <div class="code-wrapper">
+                    <div class="code-header">
+                        <span class="code-lang">python</span>
+                        <button class="copy-btn" onclick="copyCode(this)">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                    <div class="code-block">
+                        <pre>import requests
+
+def get_stream_links(episode_url):
+    response = requests.get(
+        'http://localhost:8000/links/episode/fresh',
+        params={'episode_url': episode_url}
+    )
+    data = response.json()
+    
+    if data['success']:
+        return data['data']
+    raise Exception('Failed to fetch links')
+
+# Usage
+links = get_stream_links('https://anichin.cafe/episode-1')
+print(links)</pre>
+                    </div>
+                </div>
+
+                <h3 class="section-subtitle">Example 3: PHP</h3>
+                <div class="code-wrapper">
+                    <div class="code-header">
+                        <span class="code-lang">php</span>
+                        <button class="copy-btn" onclick="copyCode(this)">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                    <div class="code-block">
+                        <pre>&lt;?php
+function getStreamLinks($episodeUrl) {
+    $url = 'http://localhost:8000/links/episode/fresh?episode_url=' . urlencode($episodeUrl);
+    $response = file_get_contents($url);
+    $data = json_decode($response, true);
+    
+    if ($data['success']) {
+        return $data['data'];
+    }
+    throw new Exception('Failed to fetch links');
+}
+
+// Usage
+$links = getStreamLinks('https://anichin.cafe/episode-1');
+print_r($links);
+?&gt;</pre>
+                    </div>
+                </div>
+
+                <div class="alert alert-success">
+                    <i class="fas fa-lightbulb"></i>
+                    <div>
+                        <strong>💡 Pro Tip:</strong> Always use <code>/links/episode/fresh</code> endpoint for best user experience. It automatically handles expired links and ensures users always get working stream URLs.
+                    </div>
+                </div>
+            </section>
+
+            <!-- Interactive Documentation -->
+            <section class="section">
+                <h2 class="section-title">
+                    <i class="fas fa-rocket"></i>
+                    Interactive Documentation
+                </h2>
+                <p style="margin-bottom: 1rem;">FastAPI provides interactive API documentation where you can test endpoints directly from your browser:</p>
+                
+                <div class="grid">
+                    <div class="grid-item">
+                        <h4><i class="fas fa-book"></i> Swagger UI</h4>
+                        <p>Interactive API explorer with "Try it out" feature</p>
+                        <a href="http://localhost:8000/docs" target="_blank" style="color: var(--primary);">
+                            http://localhost:8000/docs →
+                        </a>
+                    </div>
+                    <div class="grid-item">
+                        <h4><i class="fas fa-file-alt"></i> ReDoc</h4>
+                        <p>Clean, responsive API documentation</p>
+                        <a href="http://localhost:8000/redoc" target="_blank" style="color: var(--primary);">
+                            http://localhost:8000/redoc →
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p style="font-size: 1.125rem; margin-bottom: 0.5rem;">
+            <strong>Anime Stream Scraper API</strong> v2.0.0
+        </p>
+        <p style="color: var(--gray);">
+            Built with ❤️ using FastAPI, SQLAlchemy, and CloudScraper
+        </p>
+        <p style="margin-top: 1rem; font-size: 0.875rem;">
+            <a href="http://localhost:8000/docs" style="color: var(--primary); text-decoration: none;">API Docs</a> •
+            <a href="http://localhost:8000/health" style="color: var(--primary); text-decoration: none;">Health Check</a> •
+            <a href="https://github.com" style="color: var(--primary); text-decoration: none;">GitHub</a>
+        </p>
+    </footer>
+
+    <script>
+        // Copy code function
+        function copyCode(button) {
+            const codeBlock = button.closest('.code-wrapper').querySelector('.code-block pre');
+            const code = codeBlock.textContent;
+            
+            navigator.clipboard.writeText(code).then(() => {
+                const icon = button.querySelector('i');
+                const originalHTML = button.innerHTML;
+                
+                button.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                button.classList.add('copied');
+                
+                setTimeout(() => {
+                    button.innerHTML = originalHTML;
+                    button.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+                alert('Failed to copy code');
+            });
+        }
+
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('active');
+        }
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('nav a, .nav-list a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const target = document.querySelector(targetId);
+                
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    
+                    // Close mobile menu if open
+                    const sidebar = document.getElementById('sidebar');
+                    sidebar.classList.remove('active');
+                }
+            });
+        });
+
+        // Active navigation highlight
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('.section');
+            const navLinks = document.querySelectorAll('.nav-list a');
+            
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (window.pageYOffset >= sectionTop - 100) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', (e) => {
+            const sidebar = document.getElementById('sidebar');
+            const menuBtn = document.querySelector('.mobile-menu-btn');
+            
+            if (sidebar.classList.contains('active') && 
+                !sidebar.contains(e.target) && 
+                !menuBtn.contains(e.target)) {
+                sidebar.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
